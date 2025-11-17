@@ -19,7 +19,7 @@ pub fn CalendarPopover(
                     show_popover.update(|v| *v = !*v);
                 } else {
                     show_popover.set(false);
-                }
+                }  
             }
             on:mouseenter=move |_| {
                 if !is_mobile.get() {

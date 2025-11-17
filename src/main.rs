@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 use ccfddl::App;
-
+// cargo生成的main.rs在src目录下
 fn main() {
     // set up logging
     _ = console_log::init_with_level(log::Level::Debug);

@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use chrono::prelude::*;
+use web_sys::console;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Conference {
@@ -98,7 +99,10 @@ pub struct ConfItem {
 }
 
 pub async fn fetch_all_conf(base_url: &String) -> Result<Vec<Conference>, Box<dyn std::error::Error>> {
-    let url = format!("{}/conference/allconf.yml", base_url);
+    let url = "https://corsproxy.io/?https://raw.githubusercontent.com/ccfddl/ccfddl.github.io/page/conference/allconf.yml";
+    // let url = format!("{}/conference/allconf.yml", base_url);
+    // // 打印 URL 到浏览器控制台
+    // console::log_1(&format!("请求URL: {}", url).into());
     let response = reqwest::get(url).await?;
     let contents = response.text().await?;
 
@@ -107,7 +111,8 @@ pub async fn fetch_all_conf(base_url: &String) -> Result<Vec<Conference>, Box<dy
 }
 
 pub async fn fetch_all_acc(base_url: &String) -> Result<Vec<ConfAccRate>, Box<dyn std::error::Error>> {
-    let url = format!("{}/conference/allacc.yml", base_url);
+    let url = "https://corsproxy.io/?https://raw.githubusercontent.com/ccfddl/ccfddl.github.io/page/conference/allacc.yml";
+    // let url = format!("{}/conference/allacc.yml", base_url);
     let response = reqwest::get(url).await?;
     let contents = response.text().await?;
 
@@ -173,11 +178,30 @@ pub fn get_categories() -> Vec<Category> {
 #[allow(dead_code)]
 pub async fn fetch_all_category() -> Result<Vec<Category>, Box<dyn std::error::Error>> {
     // Fetch the YAML from the URL
-    let url = "https://raw.githubusercontent.com/ccfddl/ccfddl.github.io/page/conference/types.yml";
+    let url = "https://corsproxy.io/?https://raw.githubusercontent.com/ccfddl/ccfddl.github.io/page/conference/types.yml";
+    // let url = "https://raw.githubusercontent.com/ccfddl/ccfddl.github.io/page/conference/types.yml";
     let response = reqwest::get(url).await?;
     let contents = response.text().await?;
 
     // Deserialize YAML into Vec<Conference>
     let conferences: Vec<Category> = serde_yaml::from_str(&contents)?;
     Ok(conferences)
+}
+
+
+#[component]
+pub fn ConferenceList() -> impl IntoView {
+    // 创建响应式信号
+    let (conferences, set_conferences) = create_signal(Vec::new());
+    let (search_query, set_search_query) = create_signal(String::new());
+    
+    // 计算属性
+    let filtered_conferences = create_memo(move |_| {
+        filter_conferences(&conferences.get(), &search_query.get())
+    });
+    
+    view! {
+        <input on:input=move |ev| set_search_query.set(event_target_value(&ev)) />
+        <For each=filtered_conferences ... />
+    }
 }

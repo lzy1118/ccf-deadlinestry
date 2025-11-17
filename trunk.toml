@@ -1,0 +1,18 @@
+#配置构建过程：指定如何构建你的 WASM 应用。
+
+#开发服务器配置：配置开发服务器的行为，如地址、端口等。
+
+#文件监视：指定哪些文件变化会触发重新构建。
+
+[build]
+target = "index.html" #构建目标
+release = false #是否是发布模式
+
+[serve]
+address = "127.0.0.1" #服务器地址
+port = 8080 #服务器端口
+open = true #是否自动打开浏览器
+
+[watch]
+watch = ["src", "index.html"] #监听的文件
+ignore = ["target", "dist"] #忽略的文件
